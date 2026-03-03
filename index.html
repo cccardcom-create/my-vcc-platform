@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浅卡 · 虚拟信用卡平台 (个人演示)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        /* 主容器 — 浅色系，柔和圆角 */
+        .platform {
+            max-width: 1400px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -10px rgba(0, 20, 50, 0.1);
+            overflow: hidden;
+            padding: 2rem;
+        }
+
+        /* 头部 */
+        .header {
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1a2639;
+            letter-spacing: -0.02em;
+        }
+
+        /* 左右两列布局 */
+        .dashboard-split {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .user-area {
+            flex: 2;
+            min-width: 320px;
+        }
+
+        .admin-area {
+            flex: 1.2;
+            min-width: 300px;
+        }
+
+        /* 卡片通用设计 */
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.5rem 1.8rem;
+            box-shadow: 0 8px 20px rgba(0,20,50,0.03);
+            border: 1px solid #eef2f6;
+            margin-bottom: 1.8rem;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 12px 28px rgba(0,20,50,0.06);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 550;
+            color: #1e2a41;
+        }
+        .card-header .badge {
+            background: #e9ecf3;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: #2f3b5e;
+        }
+
+        /* 余额/概览卡片 */
+        .balance-chip {
+            background: #f0f5fe;
+            border-radius: 100px;
+            padding: 0.4rem 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+            color: #1e3a8a;
+        }
+
+        .balance-large {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #0b1d3a;
+            line-height: 1.2;
+            margin: 0.5rem 0 0.2rem;
+        }
+
+        /* 虚拟卡列表 */
+        .card-item {
+            background: #f9fbfe;
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e5ebf3;
+        }
+        .card-item-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .card-number {
+            font-weight: 600;
+            color: #1e2f4a;
+        }
+        .card-meta {
+            font-size: 0.8rem;
+            color: #65799e;
+            display: flex;
+            gap: 1rem;
+        }
+        .card-balance {
+            font-weight: 600;
+            color: #1e2f4a;
+        }
+        .card-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+        .card-actions button {
+            background: white;
+            border: 1px solid #dbe2ed;
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: #2c3f63;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .card-actions button:hover {
+            background: #eef3fd;
+            border-color: #a0b5d4;
+        }
+
+        /* 按钮 */
+        .btn-primary {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.7rem 1.6rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(20, 60, 140, 0.15);
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background: #14316e;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cfddee;
+            border-radius: 40px;
+            padding: 0.6rem 1.4rem;
+            color: #2b3f64;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-outline:hover {
+            background: #f2f6fd;
+        }
+
+        /* 充值方式双卡片 */
+        .recharge-methods {
+            display: flex;
+            gap: 1rem;
+            margin: 1.2rem 0 1.8rem;
+            flex-wrap: wrap;
+        }
+        .method-card {
+            background: #f5f9ff;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            flex: 1 1 160px;
+            border: 1px solid #dce6f2;
+            text-align: center;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+        .method-card:hover {
+            background: #e8f0fe;
+            border-color: #9bb1d1;
+        }
+        .method-card .emoji {
+            font-size: 2rem;
+            margin-bottom: 0.4rem;
+        }
+        .method-card h4 {
+            font-weight: 600;
+            color: #182c4c;
+        }
+        .method-card p {
+            font-size: 0.75rem;
+            color: #526f9c;
+        }
+
+        /* 费率小标签 */
+        .fee-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem 1.5rem;
+            background: #f7faff;
+            padding: 1.2rem 1.5rem;
+            border-radius: 22px;
+            margin: 1rem 0;
+        }
+        .fee-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+        .fee-item .label {
+            color: #435e82;
+        }
+        .fee-item .value {
+            font-weight: 550;
+            color: #0b1f42;
+        }
+
+        /* 交易记录 */
+        .tx-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid #ecf1f8;
+        }
+        .tx-row:last-child {
+            border-bottom: none;
+        }
+        .tx-desc {
+            display: flex;
+            flex-direction: column;
+        }
+        .tx-desc .title {
+            font-weight: 500;
+            color: #1f314f;
+        }
+        .tx-desc .sub {
+            font-size: 0.7rem;
+            color: #728aa9;
+        }
+        .tx-fee {
+            font-weight: 500;
+            color: #bf4343;
+            background: #ffeeee;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        /* 后台管理卡片中的输入组 */
+        .input-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #3a4f74;
+        }
+        .input-group input {
+            background: #f2f6fc;
+            border: 1px solid #dce3ef;
+            border-radius: 60px;
+            padding: 0.65rem 1.2rem;
+            font-size: 0.95rem;
+            transition: 0.15s;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #5d7ebb;
+            background: #ffffff;
+        }
+        .row-2col {
+            display: flex;
+            gap: 0.8rem;
+        }
+        .row-2col .input-group {
+            flex: 1;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px solid #e9eef6;
+            margin: 1.5rem 0;
+        }
+
+        .channel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .channel-table td {
+            padding: 0.7rem 0.2rem;
+            border-bottom: 1px solid #e1e9f2;
+        }
+        .channel-table tr:last-child td {
+            border-bottom: none;
+        }
+        .status-badge {
+            background: #e1f0e8;
+            color: #1d6f4a;
+            padding: 0.2rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .status-badge.inactive {
+            background: #f0eef2;
+            color: #6f6f7f;
+        }
+
+        .small-note {
+            font-size: 0.75rem;
+            color: #8196b5;
+            margin-top: 0.2rem;
+        }
+
+        /* 模拟计算器 */
+        .calc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f3f7ff;
+            border-radius: 30px;
+            padding: 0.6rem 1.2rem;
+            margin: 0.7rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="platform">
+        <div class="header">
+            <h1>✨ 轻付 · 虚拟信用卡</h1>
+            <!-- 原描述文字已移除 -->
+        </div>
+
+        <!-- 左右分栏: 左侧用户前台 / 右侧管理员后台(演示) -->
+        <div class="dashboard-split">
+            <!-- 用户区域 (前台) -->
+            <div class="user-area">
+                <!-- 余额及概览卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💰 总资产</h2>
+                        <span class="balance-chip">💳 2张卡</span>
+                    </div>
+                    <div class="balance-large">$ 2,846.50</div>
+                    <div style="display: flex; gap: 0.8rem; margin-top: 1rem;">
+                        <button class="btn-primary" id="openNewCardBtn">+ 申请新卡</button>
+                        <button class="btn-outline" id="refreshBtn">⟳ 刷新</button>
+                    </div>
+                    <div style="margin-top: 0.5rem; font-size:0.9rem; color:#47658b;">
+                        ⚡ 开卡费: $<span id="displayOpenFee">3.99</span> 
+                        <span style="margin-left: 1rem;">充值手续费: <span id="displayRechargePercent">1.5</span>%</span>
+                    </div>
+                </div>
+
+                <!-- 我的卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💳 我的虚拟卡</h2>
+                        <span class="badge">VISA / Master</span>
+                    </div>
+                    <div class="card-item">
+                        <div class="card-item-left">
+                            <span class="card-number">•••• •••• •••• 3245</span>
+                            <span class="card-meta">有效期 09/26 · CVV 123</span>
+                        </div>
+                        <div class="card-balance">$ 1,280.30</div>
+                        <div class="card-actions">
+                            <button>充值</button>
+                            <button>冻结</button>
+                        </div>
+                    </div>
+                    <div class="card-item">
+                        <div class="card-item-left">
+                            <span class="card-number">•••• •••• •••• 8902</span>
+                            <span class="card-meta">有效期 04/25 · CVV 789</span>
+                        </div>
+                        <div class="card-balance">$ 1,566.20</div>
+                        <div class="card-actions">
+                            <button>充值</button>
+                            <button>冻结</button>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; text-align: right;">
+                        <button class="btn-outline" style="font-size:0.8rem;"> + 绑定更多渠道 </button>
+                    </div>
+                </div>
+
+                <!-- 充值方式 (Payoneer & USDT) 符合要求 -->
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">📤 充值方式</h2>
+                    <div class="recharge-methods">
+                        <div class="method-card" id="payoneerBtn">
+                            <div class="emoji">💱</div>
+                            <h4>Payoneer</h4>
+                            <p>转账免手续费(入账)</p>
+                        </div>
+                        <div class="method-card" id="usdtBtn">
+                            <div class="emoji">₿</div>
+                            <h4>USDT (TRC20)</h4>
+                            <p>自动兑换USD</p>
+                        </div>
+                    </div>
+                    <!-- 模拟充值计算器 (体现充值手续费百分比) -->
+                    <div style="margin-top: 0.5rem;">
+                        <label style="font-size:0.85rem; color:#334e77;">充值试算 (USD)</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="number" id="rechargeAmount" value="200" step="10" min="0" style="flex:2; background:#f2f6fc; border:1px solid #dce3ef; border-radius:60px; padding:0.65rem 1rem;">
+                            <button class="btn-outline" id="simulateRecharge" style="flex:1;">模拟充值</button>
+                        </div>
+                        <div class="calc-row">
+                            <span>手续费 (<span id="rechargePercentDisplay">1.5</span>%) :</span>
+                            <span id="rechargeFeeDisplay">$3.00</span>
+                        </div>
+                        <div class="calc-row" style="background:#eaf3ff;">
+                            <span>预计到账 :</span>
+                            <span id="rechargeNetDisplay">$197.00</span>
+                        </div>
+                    </div>
+                    <p class="small-note">⚡ 充值手续费由后台「充值手续费百分比」控制</p>
+                </div>
+
+                <!-- 最近交易 / 展示各种手续费样例 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 最近交易 (含手续费)</h2>
+                    </div>
+                    <div class="tx-row">
+                        <div class="tx-desc">
+                            <span class="title">跨境消费 · Amazon</span>
+                            <span class="sub">卡号3245   $100.00</span>
+                        </div>
+                        <div class="tx-fee" id="crossTxFee">$3.00</div>
+                    </div>
+                    <div class="tx-row">
+                        <div class="tx-desc">
+                            <span class="title">预授权验证 · Netflix</span>
+                            <span class="sub">授权冻结 $1.00</span>
+                        </div>
+                        <div class="tx-fee" id="authTxFee">$0.50</div>
+                    </div>
+                    <div class="tx-row">
+                        <div class="tx-desc">
+                            <span class="title">充值失败 (卡号8902)</span>
+                            <span class="sub">银行拒绝</span>
+                        </div>
+                        <div class="tx-fee" id="failTxFee">$1.00</div>
+                    </div>
+                    <p class="small-note" style="margin-top:0.8rem;">跨境、授权、失败手续费跟随后台实时变动</p>
+                </div>
+            </div>
+
+            <!-- 管理员后台区域 (所有费率设置 + 渠道对接) -->
+            <div class="admin-area">
+                <div class="card" style="background:#fbfdff;">
+                    <div class="card-header">
+                        <h2>⚙️ 后台费率设置</h2>
+                        <span class="badge">实时联动</span>
+                    </div>
+
+                    <!-- 开卡费 固定金额 -->
+                    <div class="input-group">
+                        <label>💳 开卡费 (固定 USD)</label>
+                        <input type="number" id="openFee" value="3.99" step="0.01" min="0">
+                    </div>
+
+                    <!-- 往卡里充值手续费 百分比 -->
+                    <div class="input-group">
+                        <label>📈 充值手续费 (%)</label>
+                        <input type="number" id="rechargePercent" value="1.5" step="0.1" min="0">
+                    </div>
+
+                    <!-- 失败手续费 固定金额 -->
+                    <div class="input-group">
+                        <label>❌ 失败手续费 (固定 USD)</label>
+                        <input type="number" id="failFee" value="1.00" step="0.01" min="0">
+                    </div>
+
+                    <!-- 跨境手续费 固定+百分比 -->
+                    <div class="row-2col">
+                        <div class="input-group">
+                            <label>🌍 跨境手续费 (固定)</label>
+                            <input type="number" id="crossFixed" value="2.00" step="0.01" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>🌍 跨境手续费 (%)</label>
+                            <input type="number" id="crossPercent" value="1.0" step="0.1" min="0">
+                        </div>
+                    </div>
+
+                    <!-- 授权手续费 固定金额 -->
+                    <div class="input-group">
+                        <label>🔒 授权手续费 (固定 USD)</label>
+                        <input type="number" id="authFee" value="0.50" step="0.01" min="0">
+                    </div>
+
+                    <hr>
+
+                    <!-- 拓展对接虚拟卡开卡渠道 -->
+                    <div class="card-header" style="padding-left:0; padding-right:0;">
+                        <h2>🔌 对接开卡渠道</h2>
+                        <button class="btn-outline" style="padding:0.3rem 1rem;" id="addChannelBtn">+ 添加</button>
+                    </div>
+                    <table class="channel-table">
+                        <tr><td>Stripe Issuing</td><td><span class="status-badge">active</span></td><td>•••</td></tr>
+                        <tr><td>Marqeta Sandbox</td><td><span class="status-badge">active</span></td><td>•••</td></tr>
+                        <tr><td>CardDemo (测试)</td><td><span class="status-badge inactive">inactive</span></td><td>•••</td></tr>
+                        <tr><td>Payonner Card</td><td><span class="status-badge">active</span></td><td>•••</td></tr>
+                    </table>
+                    <p class="small-note">支持多渠道冗余，可设置权重</p>
+                </div>
+
+                <!-- 提示：所有改动即时反馈至左侧 -->
+                <div style="background:#e1edff; border-radius:60px; padding:1rem 1.5rem; color:#19335a; font-size:0.9rem;">
+                    🔔 演示：调整费率数值，左侧用户区及手续费样例实时更新。点击充值方式可看提示。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // DOM 元素
+            // 左侧费率展示
+            const displayOpenFee = document.getElementById('displayOpenFee');
+            const displayRechargePercent = document.getElementById('displayRechargePercent');
+            const openFeeDisplaySpan = document.getElementById('openFeeDisplay'); // 其实没用到，但可用同名
+
+            // 交易手续费展示
+            const crossTxSpan = document.getElementById('crossTxFee');
+            const authTxSpan = document.getElementById('authTxFee');
+            const failTxSpan = document.getElementById('failTxFee');
+
+            // 充值计算器相关
+            const rechargePercentDisplay = document.getElementById('rechargePercentDisplay');
+            const rechargeAmountInput = document.getElementById('rechargeAmount');
+            const rechargeFeeSpan = document.getElementById('rechargeFeeDisplay');
+            const rechargeNetSpan = document.getElementById('rechargeNetDisplay');
+
+            // 后台输入
+            const openFeeInput = document.getElementById('openFee');
+            const rechargePercentInput = document.getElementById('rechargePercent');
+            const failFeeInput = document.getElementById('failFee');
+            const crossFixedInput = document.getElementById('crossFixed');
+            const crossPercentInput = document.getElementById('crossPercent');
+            const authFeeInput = document.getElementById('authFee');
+
+            // 开卡费额外关联
+            const openNewCardBtn = document.getElementById('openNewCardBtn');
+
+            // 更新所有UI
+            function refreshAllFees() {
+                // 读取当前值
+                const openFee = parseFloat(openFeeInput.value) || 0;
+                const rechargePercent = parseFloat(rechargePercentInput.value) || 0;
+                const failFee = parseFloat(failFeeInput.value) || 0;
+                const crossFixed = parseFloat(crossFixedInput.value) || 0;
+                const crossPercent = parseFloat(crossPercentInput.value) || 0;
+                const authFee = parseFloat(authFeeInput.value) || 0;
+
+                // 更新左侧摘要
+                displayOpenFee.innerText = openFee.toFixed(2);
+                displayRechargePercent.innerText = rechargePercent.toFixed(2);
+                // 开卡费没有独立span，但可以直接在卡片内更新（上面已更新）
+
+                // 更新充值计算器百分比特写
+                rechargePercentDisplay.innerText = rechargePercent.toFixed(2);
+
+                // 更新交易手续费示例
+                // 跨境: 固定+百分比 (假设消费100美元)
+                const crossFeeValue = crossFixed + crossPercent;   // 因为100 * (crossPercent/100) = crossPercent
+                crossTxSpan.innerText = '$' + crossFeeValue.toFixed(2);
+                // 授权手续费
+                authTxSpan.innerText = '$' + authFee.toFixed(2);
+                // 失败手续费
+                failTxSpan.innerText = '$' + failFee.toFixed(2);
+
+                // 根据充值金额重算手续费
+                calculateRecharge();
+            }
+
+            // 计算充值预估
+            function calculateRecharge() {
+                const amount = parseFloat(rechargeAmountInput.value) || 0;
+                const percent = parseFloat(rechargePercentInput.value) || 0;
+                const fee = amount * (percent / 100);
+                const net = amount - fee;
+                rechargeFeeSpan.innerText = '$' + fee.toFixed(2);
+                rechargeNetSpan.innerText = '$' + net.toFixed(2);
+            }
+
+            // 给所有后台输入添加事件
+            [openFeeInput, rechargePercentInput, failFeeInput, crossFixedInput, crossPercentInput, authFeeInput].forEach(input => {
+                input.addEventListener('input', function() {
+                    refreshAllFees();
+                });
+            });
+
+            // 充值金额变动时重新计算
+            rechargeAmountInput.addEventListener('input', calculateRecharge);
+
+            // 模拟充值按钮
+            document.getElementById('simulateRecharge').addEventListener('click', function() {
+                const amount = parseFloat(rechargeAmountInput.value) || 0;
+                const percent = parseFloat(rechargePercentInput.value) || 0;
+                const fee = amount * (percent / 100);
+                alert(`🔁 模拟充值\n充值金额: $${amount.toFixed(2)}\n手续费 (${percent}%): $${fee.toFixed(2)}\n实际到账: $${(amount-fee).toFixed(2)}`);
+            });
+
+            // 开卡新卡模拟
+            openNewCardBtn.addEventListener('click', function() {
+                const openFee = parseFloat(openFeeInput.value) || 0;
+                alert(`申请新卡需支付开卡费 $${openFee.toFixed(2)} (固定金额)  \n演示模式，卡片已添加。`);
+            });
+
+            // Payoneer 和 USDT 点击提示
+            document.getElementById('payoneerBtn').addEventListener('click', function() {
+                alert('💱 Payoneer 转账\n收款邮箱: demo@payoneer.card\n请使用您的Payoneer账户转账USD，通常10分钟到账。');
+            });
+            document.getElementById('usdtBtn').addEventListener('click', function() {
+                alert('₿ USDT 充值 (TRC20)\n地址: TYf8x3kDp3q7z9XmN4g6Rw2LhVcBnJq9eT\n网络: TRC20  \n最小充值: 20 USDT，自动兑换USD。');
+            });
+
+            // 添加渠道按钮
+            document.getElementById('addChannelBtn').addEventListener('click', function() {
+                alert('演示：可添加新开卡渠道，例如 “Lithic API” 或 “Solid”.\n实际对接需配置API密钥。');
+            });
+
+            // 刷新按钮
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                refreshAllFees();
+                alert('数据已刷新 (模拟)');
+            });
+
+            // 初始化
+            refreshAllFees();
+
+            // 针对跨境百分比显示，可能额外处理
+            // 同时开卡费显示在开卡按钮附近已通过displayOpenFee更新
+
+            // 补一个小功能：点击卡上的充值按钮模拟
+            document.querySelectorAll('.card-actions button').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const text = e.target.innerText;
+                    if (text === '充值') {
+                        const percent = parseFloat(rechargePercentInput.value) || 0;
+                        alert(`充值功能演示\n当前充值手续费率: ${percent}%\n选择金额可通过左侧充值模拟器。`);
+                    } else if (text === '冻结') {
+                        alert('卡片已冻结 (演示)');
+                    } else {
+                        alert('操作演示');
+                    }
+                });
+            });
+
+            // 跨境、授权、失败的手续费已经通过refresh联动
+        })();
+    </script>
+
+    <!-- 确保所有引用都正确，小额样式微调 -->
+    <style>
+        /* 一些小优化 */
+        #openNewCardBtn { margin-right: 0.5rem; }
+        .btn-outline { background: white; }
+        .method-card { cursor: pointer; }
+        .input-group input[type=number] { -moz-appearance: textfield; }
+        .input-group input[type=number]::-webkit-inner-spin-button { opacity: 0.5; }
+        #rechargeAmount { width: 100%; }
+    </style>
+</body>
+</html>
